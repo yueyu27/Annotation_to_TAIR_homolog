@@ -59,6 +59,10 @@ library(dplyr)
 library(readr)
 library(stringr)
 
+
+
+
+
 # 1. Load sunflower GTF and create gene BED
 gtf_file <- "/AsteroidScratch/for_Eric/annotation_result/PRA_H2/braker.gtf"
 genes_gtf <- read_tsv(gtf_file, col_names = FALSE)
@@ -74,6 +78,31 @@ genes_bed <- genes_gtf %>%
   ) %>%
   select(chr = X1, start, end, gene_id)
 
+# Change CHR names, then save (Becuase Ji did not change the name, I will change them back here)
+chr_map <- c(
+  "seq1"  = "PRA_chr12",
+  "seq2"  = "PRA_chr13",
+  "seq3"  = "PRA_chr06",
+  "seq4"  = "PRA_chr04",
+  "seq5"  = "PRA_chr16",
+  "seq6"  = "PRA_chr03",
+  "seq7"  = "PRA_chr05",
+  "seq8"  = "PRA_chr10",
+  "seq9"  = "PRA_chr11",
+  "seq10" = "PRA_chr01",
+  "seq11" = "PRA_chr02",
+  "seq12" = "PRA_chr08",
+  "seq13" = "PRA_chr17",
+  "seq14" = "PRA_chr09",
+  "seq15" = "PRA_chr07",
+  "seq16" = "PRA_chr15",
+  "seq17" = "PRA_chr14"
+)
+
+genes_bed <- genes_bed %>%
+  mutate(chr = chr_map[chr])
+
+
 # Optionally create ±5kb BED
 genes_bed_5kb <- genes_bed %>%
   mutate(
@@ -81,9 +110,7 @@ genes_bed_5kb <- genes_bed %>%
     end5kb = end + 5000
   )
 
-# Change CHR names, then save
-genes_bed_5kb$chr <- sub("^seq","PRA_chr", genes_bed_5kb$chr)
-write.table(genes_bed_5kb, "PRA_genes_bed_5kb.tsv",sep = "\t",row.names = FALSE, quote = FALSE)
+write.table(genes_bed_5kb, "PRA_genes_bed_5kb_2026April04.tsv",sep = "\t",row.names = FALSE, quote = FALSE)
 # 51,027 PRA_genes_bed_5kb.tsv
 
 
@@ -142,12 +169,13 @@ print(i)
 output_df <- do.call(rbind, output) %>% as.data.frame(stringsAsFactors = FALSE)
 output_df <- output_df[,1:8]
 colnames(output_df) <- c("gene_id","chromosome","start","end","at_id","at_locus","gene_symbol", "tair10_annotation")
-write_tsv(output_df, "PRA_H2_TAIR10_blast_2026March25.tsv")
+write_tsv(output_df, "PRA_H2_TAIR10_blast_2026April04.tsv")
+
 
 
 # 8. Move a copy to local laptop
 cd /Users/yueyu/Desktop/REF_DEB_PRA/Annotation_to_TAIR_function
-scp yue_yu@sundance.zoology.ubc.ca:"/AsteroidScratch/Annotation_YueYu/Ji_BRAKER_to_TAIR_homolog/PRA_H2/PRA_H2_TAIR10_blast_2026March25.tsv" .
+scp yue_yu@sundance.zoology.ubc.ca:"/AsteroidScratch/Annotation_YueYu/Ji_BRAKER_to_TAIR_homolog/PRA_H2/PRA_H2_TAIR10_blast_2026April04.tsv" .
 
 
 
@@ -156,6 +184,7 @@ cd /AsteroidScratch/Annotation_YueYu/Ji_BRAKER_to_TAIR_homolog/PRA_H2
 scp *.tsv yueyu@fir.computecanada.ca:"/home/yueyu/scratch/Texas_only_DEB_PRA/LFMM_DEB_PRA_TEXAS/gene_check/"
 
 
+# ALL Updated 2026 April 04
 
 
 # END
